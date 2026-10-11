@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { ProduceModule } from './produce/produce.module';
 import { OrdersModule } from './orders/orders.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ExpensesModule } from './expenses/expenses.module';
 import { AppController } from './app.controller';
 
 @Module({
@@ -15,6 +16,7 @@ import { AppController } from './app.controller';
     ProduceModule,
     OrdersModule,
     NotificationsModule,
+    ExpensesModule,
   ],
   controllers: [AppController],
 })

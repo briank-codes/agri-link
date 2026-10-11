@@ -5,6 +5,11 @@ import { PrismaService } from './prisma/prisma.service';
 export class AppController {
   constructor(private prisma: PrismaService) {}
 
+  @Get()
+  getHello(): string {
+    return 'Hello World!';
+  }
+
   @Get('health')
   async health() {
     await this.prisma.$queryRaw`SELECT 1`;
