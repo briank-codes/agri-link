@@ -6,6 +6,7 @@ import { ProduceModule } from './produce/produce.module';
 import { OrdersModule } from './orders/orders.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ExpensesModule } from './expenses/expenses.module';
+import { AgrovetProductsModule } from './agrovet-products/agrovet-products.module'; // ADD 1
 import { AppController } from './app.controller';
 
 @Module({
@@ -17,6 +18,7 @@ import { AppController } from './app.controller';
     OrdersModule,
     NotificationsModule,
     ExpensesModule,
+    AgrovetProductsModule, // ADD 2
   ],
   controllers: [AppController],
 })

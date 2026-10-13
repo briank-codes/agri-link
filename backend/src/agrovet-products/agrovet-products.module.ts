@@ -4,6 +4,7 @@ import { AgrovetProductsService } from './agrovet-products.service';
 
 @Module({
   controllers: [AgrovetProductsController],
-  providers: [AgrovetProductsService]
+  providers: [AgrovetProductsService],
+  exports: [AgrovetProductsService],
 })
 export class AgrovetProductsModule {}
