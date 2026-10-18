@@ -72,6 +72,12 @@ Returns `{ user, accessToken }`. `user` has `id, email, phone, fullName, role, i
 ### POST `/auth/login`, public, returns 200
 Body: `{ email, password }`. Returns `{ user, accessToken }`. A wrong password, or an inactive account, gives 401.
 
+### POST `/auth/forgot-password`, public, returns 200
+Body: `{ email }`. **Always** returns `{ "message": "If that email is registered, a reset link has been sent" }`, whether or not the account exists, so the response never reveals which emails are registered. For an active account an email with a single-use link goes out: `<FRONTEND_URL>/reset-password?token=<token>`, valid for 30 minutes. With no `SMTP_HOST` configured (dev), the link is printed in the backend console instead. Limited to 5 requests per minute per IP (then 429).
+
+### POST `/auth/reset-password`, public, returns 200
+Body: `{ token, password }` (password min 8 characters). Returns `{ "message": "Password has been reset" }`. An unknown, used or expired token returns 400 `Invalid or expired reset link`. A token works once. Existing logged-in sessions are **not** invalidated (JWTs stay valid until they expire). Limited to 5 requests per minute per IP.
+
 ### GET `/auth/me`, any logged-in user
 Returns the user (`id, email, phone, fullName, role, isVerified, createdAt`) plus `farmerProfile`, `buyerProfile`, `agrovetProfile` (the one matching the role is filled, the others are `null`).
 
