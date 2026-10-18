@@ -65,14 +65,27 @@ model User {
   buyerProfile   BuyerProfile?
   agrovetProfile AgrovetProfile?
 
-  produce         Produce[]
-  agrovetProducts AgrovetProduct[]
-  expenses        Expense[]
-  ordersAsBuyer   Order[]          @relation("OrderBuyer")
-  ordersAsSeller  Order[]          @relation("OrderSeller")
-  notifications   Notification[]
+  produce             Produce[]
+  agrovetProducts     AgrovetProduct[]
+  expenses            Expense[]
+  ordersAsBuyer       Order[]              @relation("OrderBuyer")
+  ordersAsSeller      Order[]              @relation("OrderSeller")
+  notifications       Notification[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([role])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model FarmerProfile {
