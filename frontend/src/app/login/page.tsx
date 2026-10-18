@@ -38,6 +38,9 @@ export default function LoginPage() {
         {error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <Button type="submit" loading={busy} className="w-full">Log in</Button>
       </form>
+      <p className="text-sm">
+        <Link href="/forgot-password" className="text-green-700 underline">Forgot password?</Link>
+      </p>
       <p className="text-sm text-gray-600">
         No account? <Link href="/register" className="text-green-700 underline">Create one</Link>
       </p>
