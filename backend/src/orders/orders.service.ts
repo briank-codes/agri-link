@@ -8,6 +8,7 @@ import {
 import { OrderStatus, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { CreateAgrovetOrderDto } from './dto/create-agrovet-order.dto';
 import { QueryOrdersDto } from './dto/query-orders.dto';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 
@@ -86,6 +87,57 @@ export class OrdersService {
     });
   }
 
+  async createAgrovetOrder(buyerId: string, dto: CreateAgrovetOrderDto) {
+    const product = await this.prisma.agrovetProduct.findUnique({
+      where: { id: dto.agrovetProductId },
+    });
+    if (!product) throw new NotFoundException('Agrovet product not found');
+    if (!product.isAvailable || product.stock <= 0) {
+      throw new BadRequestException('This agrovet product is no longer available');
+    }
+    if (dto.quantity > product.stock) {
+      throw new BadRequestException(`Only ${product.stock} ${product.unitLabel} available`);
+    }
+
+    const quantity = new Prisma.Decimal(dto.quantity);
+    const subtotal = product.price.mul(quantity);
+    const buyer = await this.prisma.user.findUnique({
+      where: { id: buyerId },
+      select: { fullName: true },
+    });
+
+    return this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.create({
+        data: {
+          type: 'AGROVET_ORDER',
+          buyerId,
+          sellerId: product.agrovetId,
+          totalAmount: subtotal,
+          items: {
+            create: {
+              agrovetProductId: product.id,
+              itemName: product.name,
+              quantity,
+              unitPrice: product.price,
+              subtotal,
+            },
+          },
+        },
+        include: orderInclude,
+      });
+
+      await tx.notification.create({
+        data: {
+          userId: product.agrovetId,
+          title: 'New order',
+          body: `${buyer?.fullName ?? 'A farmer'} ordered ${quantity} ${product.unitLabel} of ${product.name}`,
+        },
+      });
+
+      return order;
+    });
+  }
+
   findForSeller(sellerId: string, q: QueryOrdersDto) {
     return this.paginate({ sellerId, ...(q.status && { status: q.status }) }, q);
   }
@@ -132,13 +184,23 @@ export class OrdersService {
 
       if (next === OrderStatus.CONFIRMED) {
         for (const item of order.items) {
-          if (!item.produceId) continue; // agrovet stock is handled in Step 9
-          const dec = await tx.produce.updateMany({
-            where: { id: item.produceId, quantity: { gte: item.quantity } },
-            data: { quantity: { decrement: item.quantity } },
-          });
-          if (dec.count === 0) {
-            throw new BadRequestException(`Not enough stock left for ${item.itemName}`);
+          if (item.agrovetProductId) {
+            const quantity = item.quantity.toNumber();
+            const dec = await tx.agrovetProduct.updateMany({
+              where: { id: item.agrovetProductId, stock: { gte: quantity } },
+              data: { stock: { decrement: quantity } },
+            });
+            if (dec.count === 0) {
+              throw new BadRequestException(`Not enough stock left for ${item.itemName}`);
+            }
+          } else if (item.produceId) {
+            const dec = await tx.produce.updateMany({
+              where: { id: item.produceId, quantity: { gte: item.quantity } },
+              data: { quantity: { decrement: item.quantity } },
+            });
+            if (dec.count === 0) {
+              throw new BadRequestException(`Not enough stock left for ${item.itemName}`);
+            }
           }
         }
       }

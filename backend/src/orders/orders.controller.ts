@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@ne
 import { Role } from '@prisma/client';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { CreateAgrovetOrderDto } from './dto/create-agrovet-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { QueryOrdersDto } from './dto/query-orders.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -19,6 +20,22 @@ export class OrdersController {
   @Roles(Role.BUYER)
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateOrderDto) {
     return this.orders.create(user.id, dto);
+  }
+
+  @Post('agrovet')
+  @Roles(Role.FARMER)
+  createAgrovetOrder(@CurrentUser() user: AuthUser, @Body() dto: CreateAgrovetOrderDto) {
+    return this.orders.createAgrovetOrder(user.id, dto);
+  }
+
+  @Get('placed')
+  placed(@CurrentUser() user: AuthUser, @Query() q: QueryOrdersDto) {
+    return this.orders.findForBuyer(user.id, q);
+  }
+
+  @Get('received')
+  received(@CurrentUser() user: AuthUser, @Query() q: QueryOrdersDto) {
+    return this.orders.findForSeller(user.id, q);
   }
 
   // Orders received by this farmer
