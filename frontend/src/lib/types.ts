@@ -1,0 +1,22 @@
+export type Role = "FARMER" | "BUYER" | "AGROVET" | "ADMIN";
+export type OrderStatus = "PENDING" | "CONFIRMED" | "DELIVERED" | "REJECTED" | "CANCELLED";
+
+export interface User {
+  id: string;
+  email: string;
+  phone: string | null;
+  fullName: string;
+  role: Role;
+  isVerified: boolean;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  accessToken: string;
+}
+
+export interface Paginated<T> {
+  data: T[];
+  meta: { total: number; page: number; limit: number; totalPages: number };
+}
