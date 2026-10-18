@@ -12,6 +12,9 @@ export class MailService {
     this.from = config.get<string>('MAIL_FROM');
 
     if (!host) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('SMTP_HOST must be set in production');
+      }
       this.transporter = null;
       return;
     }

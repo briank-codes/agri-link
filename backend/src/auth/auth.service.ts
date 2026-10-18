@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -28,6 +29,8 @@ const publicUserSelect = {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
@@ -119,7 +122,10 @@ export class AuthService {
 
       const frontendUrl = this.config.get<string>('FRONTEND_URL') ?? 'http://localhost:3000';
       const resetLink = `${frontendUrl}/reset-password?token=${token}`;
-      await this.mail.sendPasswordResetEmail(user.email, resetLink);
+      // Not awaited: response time and errors must not reveal whether the account exists.
+      void this.mail
+        .sendPasswordResetEmail(user.email, resetLink)
+        .catch((err: Error) => this.logger.error('Reset email failed: ' + err.message));
     }
 
     return { message: 'If that email is registered, a reset link has been sent' };
