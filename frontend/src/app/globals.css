@@ -2,16 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light theme only for now. Dark mode can be added later with Tailwind's dark: variants. */
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
