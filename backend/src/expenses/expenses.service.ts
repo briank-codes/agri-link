@@ -69,17 +69,25 @@ export class ExpensesService {
       status: OrderStatus.DELIVERED,           // only delivered orders count as revenue
       ...(range ? { updatedAt: range } : {}),  // orders have no deliveredAt yet; updatedAt is when it was delivered
     };
+    const agrovetOrderWhere: Prisma.OrderWhereInput = {
+      buyerId: farmerId,
+      type: OrderType.AGROVET_ORDER,
+      status: OrderStatus.DELIVERED,
+      ...(range ? { updatedAt: range } : {}),
+    };
 
-    const [exp, rev, byCategory, bySeason] = await Promise.all([
+    const [exp, rev, agrovetSpendAgg, byCategory, bySeason] = await Promise.all([
       this.prisma.expense.aggregate({ where: expenseWhere, _sum: { amount: true } }),
       this.prisma.order.aggregate({ where: orderWhere, _sum: { totalAmount: true }, _count: true }),
+      this.prisma.order.aggregate({ where: agrovetOrderWhere, _sum: { totalAmount: true } }),
       this.prisma.expense.groupBy({ by: ['category'], where: expenseWhere, _sum: { amount: true } }),
       this.prisma.expense.groupBy({ by: ['season'], where: expenseWhere, _sum: { amount: true } }),
     ]);
 
     const totalExpenses = exp._sum.amount ?? ZERO;
     const totalRevenue = rev._sum.totalAmount ?? ZERO;
-    const profit = totalRevenue.sub(totalExpenses);
+    const agrovetSpend = agrovetSpendAgg._sum.totalAmount ?? ZERO;
+    const profit = totalRevenue.sub(totalExpenses).sub(agrovetSpend);
 
     const toRows = <K extends string>(rows: any[], key: K) =>
       rows
@@ -90,6 +98,7 @@ export class ExpensesService {
       period: { from: q.from ?? null, to: q.to ?? null },
       totalRevenue,
       totalExpenses,
+      agrovetSpend,
       profit, // negative = loss
       status: profit.gt(0) ? 'PROFIT' : profit.lt(0) ? 'LOSS' : 'BREAK_EVEN',
       profitMarginPercent: totalRevenue.gt(0)
