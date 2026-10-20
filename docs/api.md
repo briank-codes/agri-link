@@ -1,4 +1,4 @@
-# Agrilink API reference
+# Agri-Connect API reference
 
 Generated from the backend code (controllers, DTOs, services). If a detail is missing here, it was not in the code. Check the controller before guessing.
 

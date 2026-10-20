@@ -14,7 +14,7 @@ async function main() {
     update: {},
     create: {
       email: 'admin@agrilink.co.ke',
-      fullName: 'AgriLink Admin',
+      fullName: 'Agri-Connect Admin',
       password,
       role: Role.ADMIN,
       isVerified: true,
