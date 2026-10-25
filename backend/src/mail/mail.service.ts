@@ -35,7 +35,7 @@ export class MailService {
   }
 
   async sendPasswordResetEmail(email: string, resetLink: string): Promise<void> {
-    const body = `Use the link below to reset your password. It expires in 30 minutes.\n\n${resetLink}`;
+    const body = `You asked to reset your Agri-Connect password. Use the link below to choose a new one. It expires in 30 minutes. If you did not ask for this, you can ignore this email.\n\n${resetLink}`;
 
     if (!this.transporter) {
       console.log(`Password reset email to ${email}:\n${body}`);
@@ -45,7 +45,7 @@ export class MailService {
     await this.transporter.sendMail({
       from: this.from,
       to: email,
-      subject: 'Reset your password',
+      subject: 'Reset your Agri-Connect password',
       text: body,
     });
   }

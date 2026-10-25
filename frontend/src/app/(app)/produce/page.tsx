@@ -12,24 +12,9 @@ import { Select } from "@/components/ui/select";
 import { api, ApiError } from "@/lib/api";
 import { KENYA_COUNTIES } from "@/lib/counties";
 import { kes } from "@/lib/format";
-import type { Paginated } from "@/lib/types";
+import type { Paginated, ProduceListing, Unit } from "@/lib/types";
 
-const UNITS = ["KG", "BAG", "CRATE", "TONNE", "LITRE", "PIECE"] as const;
-
-type Unit = (typeof UNITS)[number];
-
-interface ProduceListing {
-  id: string;
-  cropType: string;
-  quantity: string;
-  unit: Unit;
-  price: string;
-  location: string;
-  county: string;
-  imageUrl: string | null;
-  description: string | null;
-  isAvailable: boolean;
-}
+const UNITS: readonly Unit[] = ["KG", "BAG", "CRATE", "TONNE", "LITRE", "PIECE"];
 
 interface ProduceFormValues {
   cropType: string;
@@ -324,7 +309,7 @@ function ProducePageContent() {
                   <Button variant="ghost" className="px-3 py-1.5" onClick={() => setFormListing(listing)}>
                     Edit
                   </Button>
-                  <Button className="bg-red-700 px-3 py-1.5 hover:bg-red-800" onClick={() => setDeleteListing(listing)}>
+                  <Button variant="danger" className="px-3 py-1.5" onClick={() => setDeleteListing(listing)}>
                     Delete
                   </Button>
                 </div>

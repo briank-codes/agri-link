@@ -20,3 +20,20 @@ export interface Paginated<T> {
   data: T[];
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
+
+export type Unit = "KG" | "BAG" | "CRATE" | "TONNE" | "LITRE" | "PIECE";
+
+export interface ProduceListing {
+  id: string;
+  cropType: string;
+  quantity: string;
+  unit: Unit;
+  price: string;
+  location: string;
+  county: string;
+  imageUrl: string | null;
+  description: string | null;
+  isAvailable: boolean;
+  createdAt: string;
+  farmer?: { id: string; fullName: string; isVerified: boolean };
+}

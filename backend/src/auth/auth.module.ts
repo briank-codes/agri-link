@@ -12,7 +12,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 @Module({
   imports: [
     MailModule,
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: process.env.NODE_ENV === 'production' ? 5 : 1000 }]),
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

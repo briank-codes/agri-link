@@ -2,14 +2,15 @@ import type { ButtonHTMLAttributes } from "react";
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
-  variant?: "primary" | "ghost";
+  variant?: "primary" | "ghost" | "danger";
 };
 
 export function Button({ loading, variant = "primary", className = "", children, disabled, ...rest }: Props) {
-  const styles =
-    variant === "primary"
-      ? "bg-green-700 text-white hover:bg-green-800"
-      : "border border-gray-300 text-gray-800 hover:bg-gray-100";
+  const styles = {
+    primary: "bg-green-700 text-white hover:bg-green-800",
+    ghost: "border border-gray-300 text-gray-800 hover:bg-gray-100",
+    danger: "bg-red-700 text-white hover:bg-red-800",
+  }[variant];
   return (
     <button
       {...rest}
