@@ -20,7 +20,11 @@ const NAV: Record<Role, { href: string; label: string }[]> = {
     { href: "/marketplace", label: "Marketplace" },
     { href: "/orders", label: "My orders" },
   ],
-  AGROVET: [{ href: "/dashboard", label: "Home" }],
+    AGROVET: [
+    { href: "/dashboard", label: "Home" },
+    { href: "/agrovet-products", label: "My products" },
+    { href: "/orders", label: "Orders" },
+  ],
   ADMIN: [
     { href: "/dashboard", label: "Home" },
     { href: "/admin", label: "Users" },
