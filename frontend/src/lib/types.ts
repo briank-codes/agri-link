@@ -73,3 +73,23 @@ export interface AppNotification {
   isRead: boolean;
   createdAt: string;
 }
+
+export interface AgrovetProduct {
+  id: string;
+  agrovetId: string;
+  name: string;
+  category: string | null;
+  unitLabel: string;
+  price: string;
+  stock: number;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  createdAt: string;
+  updatedAt: string;
+  agrovet: {
+    id: string;
+    fullName: string;
+    isVerified: boolean;
+    agrovetProfile: { shopName: string; county: string } | null;
+  };
+}
