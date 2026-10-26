@@ -37,3 +37,21 @@ export interface ProduceListing {
   createdAt: string;
   farmer?: { id: string; fullName: string; isVerified: boolean };
 }
+export interface OrderItem {
+  id: string;
+  itemName: string;
+  quantity: string;
+  unitPrice: string;
+  subtotal: string;
+}
+
+export interface Order {
+  id: string;
+  status: OrderStatus;
+  totalAmount: string;
+  note: string | null;
+  createdAt: string;
+  items: OrderItem[];
+  buyer: { id: string; fullName: string; phone: string | null };
+  seller: { id: string; fullName: string; phone: string | null };
+}

@@ -11,10 +11,12 @@ const NAV: Record<Role, { href: string; label: string }[]> = {
   FARMER: [
     { href: "/dashboard", label: "Home" },
     { href: "/produce", label: "My produce" },
+    { href: "/orders", label: "Orders" },
   ],
-   BUYER: [
+     BUYER: [
     { href: "/dashboard", label: "Home" },
     { href: "/marketplace", label: "Marketplace" },
+    { href: "/orders", label: "My orders" },
   ],
   AGROVET: [{ href: "/dashboard", label: "Home" }],
   ADMIN: [{ href: "/dashboard", label: "Home" }],
