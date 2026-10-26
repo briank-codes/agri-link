@@ -55,3 +55,21 @@ export interface Order {
   buyer: { id: string; fullName: string; phone: string | null };
   seller: { id: string; fullName: string; phone: string | null };
 }
+export interface AdminUser {
+  id: string;
+  email: string;
+  phone: string | null;
+  fullName: string;
+  role: Role;
+  isVerified: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+}

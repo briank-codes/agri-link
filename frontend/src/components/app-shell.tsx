@@ -1,6 +1,8 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/format";
 import type { Role } from "@/lib/types";
@@ -13,19 +15,38 @@ const NAV: Record<Role, { href: string; label: string }[]> = {
     { href: "/produce", label: "My produce" },
     { href: "/orders", label: "Orders" },
   ],
-     BUYER: [
+  BUYER: [
     { href: "/dashboard", label: "Home" },
     { href: "/marketplace", label: "Marketplace" },
     { href: "/orders", label: "My orders" },
   ],
   AGROVET: [{ href: "/dashboard", label: "Home" }],
-  ADMIN: [{ href: "/dashboard", label: "Home" }],
+  ADMIN: [
+    { href: "/dashboard", label: "Home" },
+    { href: "/admin", label: "Users" },
+  ],
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [unread, setUnread] = useState(0);
+
+  // Re-check the unread count whenever the person moves to another page.
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    api<{ unreadCount: number }>("/notifications")
+      .then((res) => {
+        if (active) setUnread(res.unreadCount);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, pathname]);
+
   if (!user) return null;
 
   return (
@@ -64,6 +85,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            <Link
+              href="/notifications"
+              className={`ml-auto whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${
+                pathname === "/notifications" ? "bg-green-100 text-green-800" : "text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              Notifications
+              {unread > 0 && (
+                <span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white">
+                  {unread}
+                </span>
+              )}
+            </Link>
           </nav>
         </div>
       </header>
