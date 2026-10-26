@@ -25,6 +25,8 @@ type Options = Omit<RequestInit, "body" | "headers"> & {
   headers?: Record<string, string>;
 };
 
+// The server's error body has no fixed shape, so `any` is deliberate here.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function parse(text: string): any {
   try {
     return JSON.parse(text);
