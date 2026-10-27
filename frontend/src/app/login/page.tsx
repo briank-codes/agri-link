@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -34,7 +35,7 @@ export default function LoginPage() {
       <h1 className="text-2xl font-bold text-green-800">Log in</h1>
       <form onSubmit={onSubmit} className="space-y-4">
         <Input label="Email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <Input label="Password" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordInput label="Password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         {error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <Button type="submit" loading={busy} className="w-full">Log in</Button>
       </form>

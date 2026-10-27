@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 function ResetForm() {
   const token = useSearchParams().get("token");
@@ -52,8 +53,8 @@ function ResetForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <Input label="New password" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters" required />
-      <Input label="Confirm new password" name="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+      <PasswordInput label="New password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters" required />
+      <PasswordInput label="Confirm new password" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
       {errors.length > 0 && (
         <div className="space-y-1 rounded bg-red-50 p-2 text-sm text-red-700">
           <ul className="list-disc pl-5">{errors.map((m) => <li key={m}>{m}</li>)}</ul>

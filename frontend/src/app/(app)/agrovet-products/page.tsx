@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/alert";
+import {AgrovetProductForm} from "@/components/agrovet-product-form";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
@@ -24,6 +25,7 @@ function ProductsPageContent() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string[] | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<AgrovetProduct | null>(null);
+  const [formProduct, setFormProduct] = useState<AgrovetProduct | null | undefined>(undefined);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ variant: "error" | "success"; messages: string[] } | null>(null);
@@ -95,11 +97,19 @@ function ProductsPageContent() {
 
   return (
     <section className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-green-800">My products</h1>
-        <p className="mt-1 text-sm text-gray-600">Manage the farm inputs your shop sells.</p>
-      </div>
-
+     <div className="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 className="text-2xl font-bold text-green-800">My products</h1>
+    <p className="mt-1 text-sm text-gray-600">Manage the farm inputs your shop sells.</p>
+  </div>
+  <Button onClick={() => setFormProduct(null)}>Add product</Button>
+</div><div className="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 className="text-2xl font-bold text-green-800">My products</h1>
+    <p className="mt-1 text-sm text-gray-600">Manage the farm inputs your shop sells.</p>
+  </div>
+  <Button onClick={() => setFormProduct(null)}>Add product</Button>
+</div>
       {notice && <Alert variant={notice.variant} messages={notice.messages} />}
 
       {loading ? (
@@ -110,7 +120,11 @@ function ProductsPageContent() {
           <Button variant="ghost" onClick={refresh}>Try again</Button>
         </div>
       ) : products.length === 0 ? (
-        <EmptyState title="No products yet" text="Add your first product so farmers can find it." />
+      <EmptyState
+  title="No products yet"
+  text="Add your first product so farmers can find it."
+  action={<Button onClick={() => setFormProduct(null)}>Add product</Button>}
+/>
       ) : (
         <>
           <div className="space-y-3">
@@ -139,7 +153,10 @@ function ProductsPageContent() {
                   >
                     {p.isAvailable ? "Hide" : "Show"}
                   </Button>
-                  <Button variant="danger" className="px-3 py-1.5" onClick={() => setDeleteProduct(p)}>
+                  <Button variant="ghost" className="px-3 py-1.5" onClick={() => setFormProduct(p)}>
+  Edit
+</Button>
+               <Button variant="danger" className="px-3 py-1.5" onClick={() => setDeleteProduct(p)}>
                     Delete
                   </Button>
                 </div>
@@ -149,7 +166,18 @@ function ProductsPageContent() {
           {meta && <Pagination meta={meta} onPageChange={setPage} />}
         </>
       )}
-
+{formProduct !== undefined && (
+  <AgrovetProductForm
+    key={formProduct?.id ?? "new"}
+    product={formProduct ?? undefined}
+    onClose={() => setFormProduct(undefined)}
+    onSaved={() => {
+      setFormProduct(undefined);
+      setNotice({ variant: "success", messages: [formProduct ? "Product updated." : "Product created."] });
+      refresh();
+    }}
+  />
+)}
       <ConfirmDialog
         open={Boolean(deleteProduct)}
         title="Delete product?"

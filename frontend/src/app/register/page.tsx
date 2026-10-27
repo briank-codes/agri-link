@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api";
 import { KENYA_COUNTIES } from "@/lib/counties";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Select } from "@/components/ui/select";
 
 export default function RegisterPage() {
@@ -57,7 +58,7 @@ export default function RegisterPage() {
         />
         <Input label="Full name" name="fullName" value={form.fullName} onChange={set("fullName")} required />
         <Input label="Email" name="email" type="email" value={form.email} onChange={set("email")} required />
-        <Input label="Password" name="password" type="password" value={form.password} onChange={set("password")} hint="At least 8 characters" required />
+        <PasswordInput label="Password" name="password" value={form.password} onChange={set("password")} hint="At least 8 characters" required />
         <Input label="Phone (optional)" name="phone" value={form.phone} onChange={set("phone")} hint="e.g. 0712345678" />
         {form.role !== "BUYER" && (
           <Select
