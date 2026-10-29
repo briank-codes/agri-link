@@ -6,16 +6,42 @@ import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { RequireRole } from "@/components/require-role";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { api, ApiError } from "@/lib/api";
-import { KENYA_COUNTIES } from "@/lib/counties";
 import { kes } from "@/lib/format";
 import type { Paginated, ProduceListing } from "@/lib/types";
+
+type Filters = {
+  search: string;
+  county: string;
+  minPrice: string;
+  maxPrice: string;
+  sort: "newest" | "price_asc" | "price_desc";
+};
+
+const EMPTY_FILTERS: Filters = {
+  search: "",
+  county: "",
+  minPrice: "",
+  maxPrice: "",
+  sort: "newest",
+};
+
+const fieldClass =
+  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-600 focus:outline-none focus:ring-1 focus:ring-green-600";
 
 function apiMessages(error: unknown): string[] {
   if (error instanceof ApiError) return error.messages;
   return [error instanceof Error ? error.message : "Something went wrong. Please try again."];
+}
+
+function buildQuery(filters: Filters, page: number) {
+  const query: Record<string, string | number> = { page, limit: 12 };
+  if (filters.search.trim()) query.search = filters.search.trim();
+  if (filters.county.trim()) query.county = filters.county.trim();
+  if (filters.minPrice !== "") query.minPrice = Number(filters.minPrice);
+  if (filters.maxPrice !== "") query.maxPrice = Number(filters.maxPrice);
+  if (filters.sort !== "newest") query.sort = filters.sort;
+  return query;
 }
 
 function MarketplaceContent() {
@@ -25,38 +51,36 @@ function MarketplaceContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string[] | null>(null);
 
-  // Filters
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [county, setCounty] = useState("");
+  // draft = what the inputs show; applied = what the API call uses (after debounce)
+  const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS);
+  const [applied, setApplied] = useState<Filters>(EMPTY_FILTERS);
 
-  // Order modal state
-  const [selectedListing, setSelectedListing] = useState<ProduceListing | null>(null);
-  const [orderQuantity, setOrderQuantity] = useState("1");
-  const [orderNote, setOrderNote] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [orderError, setOrderError] = useState<string[] | null>(null);
-  const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
+  const hasFilters = JSON.stringify(applied) !== JSON.stringify(EMPTY_FILTERS);
 
-  // Wait 400ms after typing stops before searching, so we don't call the API on every keystroke.
+  function update<K extends keyof Filters>(key: K, value: Filters[K]) {
+    setDraft((d) => ({ ...d, [key]: value }));
+  }
+
+  function clearFilters() {
+    setDraft(EMPTY_FILTERS);
+    setApplied(EMPTY_FILTERS);
+    setPage(1);
+  }
+
+  // Debounce: wait 400ms after the last change, then apply and go back to page 1
   useEffect(() => {
-    const t = setTimeout(() => {
-      setSearch(searchInput);
+    const timer = setTimeout(() => {
+      setApplied((prev) => (JSON.stringify(prev) === JSON.stringify(draft) ? prev : draft));
       setPage(1);
     }, 400);
-    return () => clearTimeout(t);
-  }, [searchInput]);
+    return () => clearTimeout(timer);
+  }, [draft]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
-
-    const query: Record<string, string | number> = { page, limit: 12 };
-    if (search.trim()) query.search = search.trim();
-    if (county) query.county = county;
-
-    api<Paginated<ProduceListing>>("/produce", { query })
+    api<Paginated<ProduceListing>>("/produce", { query: buildQuery(applied, page) })
       .then((res) => {
         if (!active) return;
         setListings(res.data);
@@ -68,85 +92,78 @@ function MarketplaceContent() {
       .finally(() => {
         if (active) setLoading(false);
       });
-
     return () => {
       active = false;
     };
-  }, [page, search, county]);
-
-  const handlePlaceOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedListing) return;
-    setSubmitting(true);
-    setOrderError(null);
-    setOrderSuccess(null);
-
-    try {
-      await api("/orders", {
-        method: "POST",
-        body: {
-          produceId: selectedListing.id,
-          quantity: Number(orderQuantity),
-          note: orderNote || undefined,
-        },
-      });
-      setOrderSuccess("Order placed successfully! Check your orders tab.");
-      setSelectedListing(null);
-      setOrderQuantity("1");
-      setOrderNote("");
-    } catch (err: unknown) {
-      setOrderError(apiMessages(err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  }, [applied, page]);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-bold text-gray-900">Marketplace</h1>
-      </div>
+      <h1 className="text-xl font-bold text-gray-900">Marketplace</h1>
 
-      {/* Filter Bar */}
-      <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:grid-cols-3">
-        <Input
-          label="Search"
-          placeholder="Crop, county or location"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
+      <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <input
+          type="search"
+          placeholder="Search crop, county..."
+          aria-label="Search produce"
+          value={draft.search}
+          onChange={(e) => update("search", e.target.value)}
+          className={`${fieldClass} lg:col-span-2`}
         />
-        <Select
-          label="County"
-          placeholder="All counties"
-          options={KENYA_COUNTIES}
-          value={county}
-          onChange={(e) => {
-            setCounty(e.target.value);
-            setPage(1);
-          }}
+        <input
+          type="text"
+          placeholder="County"
+          aria-label="County"
+          value={draft.county}
+          onChange={(e) => update("county", e.target.value)}
+          className={fieldClass}
         />
-        <div className="flex items-end">
-          <Button
-            variant="ghost"
-            className="w-full"
-            onClick={() => {
-              setSearchInput("");
-              setSearch("");
-              setCounty("");
-              setPage(1);
-            }}
-          >
+        <input
+          type="number"
+          min={0}
+          placeholder="Min price"
+          aria-label="Minimum price"
+          value={draft.minPrice}
+          onChange={(e) => update("minPrice", e.target.value)}
+          className={fieldClass}
+        />
+        <input
+          type="number"
+          min={0}
+          placeholder="Max price"
+          aria-label="Maximum price"
+          value={draft.maxPrice}
+          onChange={(e) => update("maxPrice", e.target.value)}
+          className={fieldClass}
+        />
+        <select
+          aria-label="Sort by"
+          value={draft.sort}
+          onChange={(e) => update("sort", e.target.value as Filters["sort"])}
+          className={`${fieldClass} sm:col-span-2 lg:col-span-2`}
+        >
+          <option value="newest">Newest first</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+        </select>
+        {hasFilters && (
+          <Button type="button" variant="ghost" onClick={clearFilters}>
             Clear filters
           </Button>
-        </div>
+        )}
       </div>
 
       {error && <Alert variant="error" messages={error} />}
-      {orderSuccess && <Alert variant="success" messages={[orderSuccess]} />}
-      {loading && <p className="text-sm text-gray-500">Loading produce...</p>}
-
+      {loading && <p className="text-sm text-gray-500">Loading...</p>}
       {!loading && !error && listings.length === 0 && (
-        <EmptyState title="No produce found" text="Try adjusting your filters or search terms." />
+        <EmptyState
+          title="No produce found"
+          text={
+            hasFilters
+              ? "Nothing matches those filters. Try widening your search."
+              : "Farmers add new listings every day. Check back soon."
+          }
+        />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -159,7 +176,6 @@ function MarketplaceContent() {
                 {l.cropType.charAt(0).toUpperCase()}
               </div>
             )}
-
             <h2 className="font-semibold text-gray-900">{l.cropType}</h2>
             <p className="text-sm text-gray-600">
               {Number(l.quantity).toLocaleString()} {l.unit} available
@@ -178,77 +194,14 @@ function MarketplaceContent() {
             <p className="text-sm text-gray-500">
               {l.location}, {l.county}
             </p>
-            <Button
-              className="w-full"
-              onClick={() => {
-                setSelectedListing(l);
-                setOrderError(null);
-              }}
-            >
-              Order Produce
+            <Button className="w-full" disabled>
+              Order (coming next)
             </Button>
           </article>
         ))}
       </div>
 
       {meta && <Pagination meta={meta} onPageChange={setPage} />}
-
-      {/* Order Modal */}
-      {selectedListing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-lg bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-bold text-gray-900">Order {selectedListing.cropType}</h2>
-            <p className="text-sm text-gray-600">
-              Price: {kes(selectedListing.price)} per {selectedListing.unit.toLowerCase()}
-            </p>
-
-            {orderError && <Alert variant="error" messages={orderError} />}
-
-            <form onSubmit={handlePlaceOrder} className="space-y-4">
-              <Input
-                label={`Quantity (${selectedListing.unit})`}
-                type="number"
-                min="1"
-                max={selectedListing.quantity}
-                value={orderQuantity}
-                onChange={(e) => setOrderQuantity(e.target.value)}
-                required
-              />
-
-              <div className="text-sm font-medium text-gray-700">
-                Estimated Total:{" "}
-                <span className="font-bold text-green-800">
-                  {kes(Number(selectedListing.price) * (Number(orderQuantity) || 0))}
-                </span>
-              </div>
-
-              <div>
-                <label htmlFor="order-note" className="mb-1 block text-sm font-medium text-gray-700">
-                  Note to farmer (optional)
-                </label>
-                <textarea
-                  id="order-note"
-                  maxLength={300}
-                  className="w-full rounded-md border border-gray-300 p-2 text-sm focus:border-green-500 focus:outline-none"
-                  rows={2}
-                  value={orderNote}
-                  onChange={(e) => setOrderNote(e.target.value)}
-                  placeholder="e.g. Delivery instructions..."
-                />
-              </div>
-
-              <div className="flex justify-end space-x-2 pt-2">
-                <Button type="button" variant="ghost" onClick={() => setSelectedListing(null)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? "Placing Order..." : "Confirm Order"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
