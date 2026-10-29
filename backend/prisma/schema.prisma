@@ -137,6 +137,7 @@ model Produce {
 
   @@index([cropType])
   @@index([county])
+   @@index([isAvailable, createdAt])
   @@index([farmerId])
 }
 
