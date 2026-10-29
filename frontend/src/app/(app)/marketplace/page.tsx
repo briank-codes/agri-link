@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/alert";
 import { EmptyState } from "@/components/empty-state";
+import { OrderDialog } from "@/components/order-dialog";
 import { Pagination } from "@/components/pagination";
 import { RequireRole } from "@/components/require-role";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,8 @@ function MarketplaceContent() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string[] | null>(null);
+  const [ordering, setOrdering] = useState<ProduceListing | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // draft = what the inputs show; applied = what the API call uses (after debounce)
   const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS);
@@ -153,6 +156,11 @@ function MarketplaceContent() {
         )}
       </div>
 
+      {notice && (
+        <div role="status" className="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800">
+          {notice}
+        </div>
+      )}
       {error && <Alert variant="error" messages={error} />}
       {loading && <p className="text-sm text-gray-500">Loading...</p>}
       {!loading && !error && listings.length === 0 && (
@@ -194,14 +202,32 @@ function MarketplaceContent() {
             <p className="text-sm text-gray-500">
               {l.location}, {l.county}
             </p>
-            <Button className="w-full" disabled>
-              Order (coming next)
+            <Button
+              className="w-full"
+              onClick={() => {
+                setNotice(null);
+                setOrdering(l);
+              }}
+            >
+              Order
             </Button>
           </article>
         ))}
       </div>
 
       {meta && <Pagination meta={meta} onPageChange={setPage} />}
+
+      {ordering && (
+        <OrderDialog
+          key={ordering.id}
+          listing={ordering}
+          onClose={() => setOrdering(null)}
+          onSuccess={(message) => {
+            setOrdering(null);
+            setNotice(message);
+          }}
+        />
+      )}
     </div>
   );
 }
