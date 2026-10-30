@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 
 // Add one line here each time a page is built for a role.
 const NAV: Record<Role, { href: string; label: string }[]> = {
-  FARMER: [
+   FARMER: [
     { href: "/dashboard", label: "Home" },
     { href: "/produce", label: "My produce" },
     { href: "/orders", label: "Orders" },
+    { href: "/expenses", label: "Expenses" },
   ],
   BUYER: [
     { href: "/dashboard", label: "Home" },

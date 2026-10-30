@@ -93,3 +93,35 @@ export interface AgrovetProduct {
     agrovetProfile: { shopName: string; county: string } | null;
   };
 }
+export type ExpenseCategory =
+  | "SEED"
+  | "FERTILIZER"
+  | "PESTICIDE"
+  | "LABOR"
+  | "TRANSPORT"
+  | "EQUIPMENT"
+  | "WATER"
+  | "OTHER";
+
+export interface Expense {
+  id: string;
+  category: ExpenseCategory;
+  amount: string;
+  description: string | null;
+  season: string;
+  incurredAt: string;
+  createdAt: string;
+}
+
+export interface ExpenseSummary {
+  period: { from: string | null; to: string | null };
+  totalRevenue: string;
+  totalExpenses: string;
+  agrovetSpend: string;
+  profit: string;
+  status: "PROFIT" | "LOSS" | "BREAK_EVEN";
+  profitMarginPercent: number | null;
+  deliveredOrders: number;
+  expensesByCategory: { category: ExpenseCategory; total: string }[];
+  expensesBySeason: { season: string; total: string }[];
+}
