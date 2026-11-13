@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -59,8 +60,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <Link href="/dashboard" className="text-lg font-bold text-green-800">
-            Agri-Connect
+                   <Link href="/dashboard" className="flex items-center">
+                       <Image
+              src="/agri-connect-logo.png"
+              alt="Agri-Connect"
+              width={800}
+              height={186}
+              priority
+              className="h-10 w-auto sm:h-12"
+            /> 
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-gray-600 sm:inline">
