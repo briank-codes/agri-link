@@ -9,6 +9,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { AgrovetProductsModule } from './agrovet-products/agrovet-products.module';
 import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
+import { UploadsModule } from './uploads/uploads.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AppController } from './app.controller';
     ExpensesModule,
     AgrovetProductsModule,
     AdminModule,
+    UploadsModule,
   ],
   controllers: [AppController],
 })
