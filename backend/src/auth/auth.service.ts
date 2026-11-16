@@ -26,7 +26,8 @@ const publicUserSelect = {
   isVerified: true,
   createdAt: true,
 } as const;
-
+// Compared against when the email is unknown, so both paths cost the same time
+const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -91,7 +92,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
 
     // Same message for unknown email and wrong password (no account enumeration)
-    const valid = user ? await bcrypt.compare(dto.password, user.password) : false;
+    const valid = await bcrypt.compare(dto.password, user?.password ?? DUMMY_HASH);
     if (!user || !valid || !user.isActive) {
       throw new UnauthorizedException('Invalid email or password');
     }
