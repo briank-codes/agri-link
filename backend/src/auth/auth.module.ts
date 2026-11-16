@@ -17,12 +17,16 @@ import { ThrottlerModule } from '@nestjs/throttler';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: (config.get<string>('JWT_EXPIRES_IN') ?? '7d') as any },
-      }),
-    }),
-  ],
+           useFactory: (config: ConfigService) => {
+        const expiresIn = config.get<string>('JWT_EXPIRES_IN') ?? '7d';
+        if (!/^\d+[smhd]$/.test(expiresIn)) {
+          throw new Error(`Invalid JWT_EXPIRES_IN "${expiresIn}" (use e.g. 15m, 1d)`);
+        }
+        return {
+          secret: config.get<string>('JWT_SECRET'),
+          signOptions: { expiresIn: expiresIn as any },
+        };
+      }, 
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, RolesGuard],
   exports: [AuthService, RolesGuard],
